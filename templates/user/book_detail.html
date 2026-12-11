@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('catalog') }}">&larr; Back to catalog</a>
+<div class="panel detail">
+    <h1>{{ book.title }}</h1>
+    <p class="muted">
+        {% for a in authors %}{{ a.first_name }} {{ a.last_name }}{% if not loop.last %}, {% endif %}{% else %}Unknown author{% endfor %}
+    </p>
+    <table class="info">
+        <tr><th>Genre</th><td>{{ book.genre }}</td></tr>
+        <tr><th>Publisher</th><td>{{ book.publisher or '-' }}{% if book.city %} ({{ book.city }}){% endif %}</td></tr>
+        <tr><th>Year</th><td>{{ book.publish_year or '-' }}</td></tr>
+        <tr><th>Pages</th><td>{{ book.pages or '-' }}</td></tr>
+        <tr><th>ISBN</th><td>{{ book.isbn }}</td></tr>
+        <tr><th>Copies</th><td>{{ book.available_copies }} of {{ book.total_copies }} available</td></tr>
+        <tr><th>Times borrowed</th><td>{{ stats.times_taken }}</td></tr>
+    </table>
+    <p>{{ book.description or 'No description.' }}</p>
+
+    {% if session.role != 'admin' %}
+        {% if book.available_copies > 0 %}
+        <form method="post" action="{{ url_for('request_book', book_id=book.book_id) }}">
+            <button class="btn" type="submit">Request this book</button>
+        </form>
+        {% else %}
+        <p class="badge badge-red">All copies are currently on loan</p>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

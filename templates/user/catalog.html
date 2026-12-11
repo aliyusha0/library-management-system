@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Catalog{% endblock %}
+{% block content %}
+<h1>Book Catalog</h1>
+
+<form method="get" class="filters">
+    <input name="search" value="{{ search }}" placeholder="Title or author">
+    <select name="genre_id">
+        <option value="">All genres</option>
+        {% for g in genres %}
+        <option value="{{ g.genre_id }}" {% if genre_id == g.genre_id|string %}selected{% endif %}>{{ g.name }}</option>
+        {% endfor %}
+    </select>
+    <label class="check"><input type="checkbox" name="available" value="1" {% if only_available %}checked{% endif %}> Available only</label>
+    <button class="btn" type="submit">Search</button>
+    <a class="btn btn-light" href="{{ url_for('catalog') }}">Reset</a>
+</form>
+
+<p class="muted">Books found: {{ books|length }}</p>
+<div class="cards">
+    {% for b in books %}
+    <a class="book-card" href="{{ url_for('book_detail', book_id=b.book_id) }}">
+        <div class="genre">{{ b.genre }}</div>
+        <h3>{{ b.title }}</h3>
+        <div class="muted">{{ b.authors }}{% if b.publish_year %}, {{ b.publish_year }}{% endif %}</div>
+        {% if b.available_copies > 0 %}
+            <span class="badge badge-green">Available: {{ b.available_copies }}</span>
+        {% else %}
+            <span class="badge badge-red">Not available</span>
+        {% endif %}
+    </a>
+    {% else %}
+    <p>Nothing found.</p>
+    {% endfor %}
+</div>
+{% endblock %}

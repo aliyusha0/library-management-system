@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}My Loans{% endblock %}
+{% block content %}
+<h1>My Requests and Loans</h1>
+<table class="table my-loans-table">
+    <tr>
+        <th>#</th><th>Book</th><th>Requested</th><th>Issued</th><th>Due date</th>
+        <th>Returned</th><th>Status</th><th>Fine</th><th></th>
+    </tr>
+    {% for l in loans %}
+    <tr>
+        <td>{{ l.loan_id }}</td>
+        <td><a href="{{ url_for('book_detail', book_id=l.book_id) }}">{{ l.title }}</a></td>
+        <td>{{ l.request_date }}</td>
+        <td>{{ l.issue_date or '-' }}</td>
+        <td>{{ l.due_date or '-' }}</td>
+        <td>{{ l.return_date or '-' }}</td>
+        <td>
+            <span class="status status-{{ l.status }}">{{ STATUS[l.status] }}</span>
+            {% if l.is_overdue %}<span class="status status-overdue">Overdue</span>{% endif %}
+        </td>
+        <td>{{ l.fine }} KZT</td>
+        <td>
+            {% if l.status == 'requested' %}
+            <form method="post" action="{{ url_for('cancel_loan', loan_id=l.loan_id) }}">
+                <button class="btn btn-small btn-red" type="submit">Cancel</button>
+            </form>
+            {% endif %}
+        </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="9">You have no requests yet. Choose a book in the <a href="{{ url_for('catalog') }}">catalog</a>.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

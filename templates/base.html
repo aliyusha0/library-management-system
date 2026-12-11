@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Library{% endblock %} - Library Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+    <div class="logo">Library <span>Management System</span></div>
+    {% if session.user_id %}
+    <nav>
+        {% if session.role == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('admin_books') }}">Books</a>
+            <a href="{{ url_for('admin_loans') }}">Loans</a>
+        {% else %}
+            <a href="{{ url_for('catalog') }}">Catalog</a>
+            <a href="{{ url_for('my_loans') }}">My Loans</a>
+            <a href="{{ url_for('profile') }}">Profile</a>
+        {% endif %}
+    </nav>
+    <div class="user">
+        {{ session.full_name }}
+        <span class="role">{{ 'Admin' if session.role == 'admin' else 'Reader' }}</span>
+        <a href="{{ url_for('logout') }}" class="btn btn-small btn-light">Logout</a>
+    </div>
+    {% endif %}
+</header>
+
+<main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+</main>
+{% block scripts %}{% endblock %}
+</body>
+</html>

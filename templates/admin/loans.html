@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Loans{% endblock %}
+{% block content %}
+<h1>Requests and Loans</h1>
+
+<form method="get" class="filters">
+    <input name="search" value="{{ search }}" placeholder="Reader or book">
+    <select name="status">
+        <option value="">All statuses</option>
+        {% for key, name in STATUS.items() %}
+        <option value="{{ key }}" {% if status == key %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+        <option value="overdue" {% if status == 'overdue' %}selected{% endif %}>Overdue</option>
+    </select>
+    <button class="btn" type="submit">Search</button>
+    <a class="btn btn-light" href="{{ url_for('admin_loans') }}">Reset</a>
+</form>
+
+<p class="muted">Records: {{ loans|length }}</p>
+<table class="table loans-table">
+    <tr><th>#</th><th>Reader</th><th>Book</th><th>Requested</th><th>Issued</th>
+        <th>Due date</th><th>Returned</th><th>Status</th><th>Fine</th><th>Actions</th></tr>
+    {% for l in loans %}
+    <tr>
+        <td>{{ l.loan_id }}</td>
+        <td>{{ l.full_name }}<br><small class="muted">{{ l.username }}</small></td>
+        <td>{{ l.title }}</td>
+        <td>{{ l.request_date }}</td>
+        <td>{{ l.issue_date or '-' }}</td>
+        <td>{{ l.due_date or '-' }}</td>
+        <td>{{ l.return_date or '-' }}</td>
+        <td>
+            <span class="status status-{{ l.status }}">{{ STATUS[l.status] }}</span>
+            {% if l.is_overdue %}<span class="status status-overdue">Overdue</span>{% endif %}
+        </td>
+        <td>{{ l.fine }}</td>
+        <td class="actions">
+            {% if l.status == 'requested' %}
+                <form method="post" action="{{ url_for('admin_loan_action', loan_id=l.loan_id, action='issue') }}">
+                    <button class="btn btn-small btn-green" type="submit">Issue</button></form>
+                <form method="post" action="{{ url_for('admin_loan_action', loan_id=l.loan_id, action='reject') }}">
+                    <button class="btn btn-small btn-red" type="submit">Reject</button></form>
+            {% elif l.status == 'issued' %}
+                <form method="post" action="{{ url_for('admin_loan_action', loan_id=l.loan_id, action='return') }}">
+                    <button class="btn btn-small" type="submit">Mark returned</button></form>
+            {% endif %}
+        </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="10">No records</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

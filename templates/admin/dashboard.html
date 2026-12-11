@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>Dashboard</h1>
+    <form method="get" class="filters">
+        <select name="year">
+            <option value="">All years</option>
+            {% for y in years %}
+            <option value="{{ y.y }}" {% if year == y.y|string %}selected{% endif %}>{{ y.y }}</option>
+            {% endfor %}
+        </select>
+        <select name="genre_id">
+            <option value="">All genres</option>
+            {% for g in genres %}
+            <option value="{{ g.genre_id }}" {% if genre_id == g.genre_id|string %}selected{% endif %}>{{ g.name }}</option>
+            {% endfor %}
+        </select>
+        <button class="btn" type="submit">Apply</button>
+        <a class="btn btn-light" href="{{ url_for('admin_dashboard', year=year, genre_id=genre_id) }}">Refresh</a>
+    </form>
+</div>
+
+<!-- KPI cards: all values come from SQL queries -->
+<div class="kpis">
+    <div class="kpi"><div class="kpi-label">Total requests and loans</div><div class="kpi-value">{{ kpi.total_loans }}</div></div>
+    <div class="kpi"><div class="kpi-label">Books on loan now</div><div class="kpi-value">{{ kpi.active_loans }}</div>
+        <div class="kpi-sub">overdue: {{ kpi.overdue_loans }}</div></div>
+    <div class="kpi"><div class="kpi-label">Active readers</div><div class="kpi-value">{{ kpi.active_readers }}</div></div>
+    <div class="kpi"><div class="kpi-label">Total fines</div><div class="kpi-value">{{ kpi.total_fines|int }} KZT</div></div>
+    <div class="kpi"><div class="kpi-label">Library stock (copies)</div><div class="kpi-value">{{ fund.copies }}</div>
+        <div class="kpi-sub">{{ fund.titles }} titles, {{ fund.available }} available</div></div>
+</div>
+
+<div class="charts">
+    <div class="panel"><h3>Requests and loans by month</h3><div class="chart-box"><canvas id="monthChart"></canvas></div></div>
+    <div class="panel"><h3>Loans by genre{% if year %} ({{ year }}){% endif %}</h3><div class="chart-box"><canvas id="genreChart"></canvas></div></div>
+</div>
+
+<div class="panel">
+    <h3>Most popular books (borrowed 2 or more times)</h3>
+    <table class="table">
+        <tr><th>Book</th><th>Genre</th><th>Loans</th><th>Unique readers</th>
+            <th>Avg. reading days</th><th>Last request</th><th>Fines, KZT</th></tr>
+        {% for t in top_books %}
+        <tr>
+            <td>{{ t.title }}</td><td>{{ t.genre }}</td><td>{{ t.loans_count }}</td><td>{{ t.readers }}</td>
+            <td>{{ t.avg_days if t.avg_days is not none else '-' }}</td><td>{{ t.last_request }}</td><td>{{ t.fines }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7">No data for the selected filter</td></tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='chart.umd.min.js') }}"></script>
+<script>
+    // Data comes from PostgreSQL through Flask
+    const monthLabels = {{ by_month | map(attribute='month') | list | tojson }};
+    const monthValues = {{ by_month | map(attribute='cnt') | list | tojson }};
+    const genreLabels = {{ by_genre | map(attribute='genre') | list | tojson }};
+    const genreValues = {{ by_genre | map(attribute='cnt') | list | tojson }};
+
+    new Chart(document.getElementById('monthChart'), {
+        type: 'bar',
+        data: { labels: monthLabels,
+                datasets: [{ label: 'Count', data: monthValues, backgroundColor: '#3b6fd8' }] },
+        options: { maintainAspectRatio: false, plugins: { legend: { display: false } },
+                   scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+
+    new Chart(document.getElementById('genreChart'), {
+        type: 'doughnut',
+        data: { labels: genreLabels,
+                datasets: [{ data: genreValues,
+                             backgroundColor: ['#3b6fd8', '#e8833a', '#2fa36b', '#d64545', '#8a5cd1', '#c9a227', '#2ab3c0', '#7a7a7a'] }] },
+        options: { maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit book' if book else 'New book' }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('admin_books') }}">&larr; Back to books</a>
+<div class="panel form-panel">
+    <h1>{{ 'Edit book' if book else 'New book' }}</h1>
+    <form method="post">
+        <label>Title <input name="title" required maxlength="200" value="{{ book.title if book else '' }}"></label>
+        <label>ISBN <input name="isbn" required maxlength="20" value="{{ book.isbn if book else '' }}"></label>
+        <div class="row">
+            <label>Genre
+                <select name="genre_id" required>
+                    {% for g in genres %}
+                    <option value="{{ g.genre_id }}" {% if book and book.genre_id == g.genre_id %}selected{% endif %}>{{ g.name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>Publisher
+                <select name="publisher_id">
+                    <option value="">- not specified -</option>
+                    {% for p in publishers %}
+                    <option value="{{ p.publisher_id }}" {% if book and book.publisher_id == p.publisher_id %}selected{% endif %}>{{ p.name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+        </div>
+        <div class="row">
+            <label>Publish year <input name="publish_year" type="number" min="1000" max="2100" value="{{ book.publish_year if book and book.publish_year else '' }}"></label>
+            <label>Pages <input name="pages" type="number" min="1" value="{{ book.pages if book and book.pages else '' }}"></label>
+            <label>Total copies <input name="total_copies" type="number" min="0" required value="{{ book.total_copies if book else 1 }}"></label>
+        </div>
+        <label>Authors (hold Cmd / Ctrl to select several)
+            <select name="author_ids" multiple size="8">
+                {% for a in authors %}
+                <option value="{{ a.author_id }}" {% if a.author_id in book_author_ids %}selected{% endif %}>{{ a.last_name }} {{ a.first_name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Description <textarea name="description" rows="4">{{ book.description if book and book.description else '' }}</textarea></label>
+        <button class="btn" type="submit">Save</button>
+    </form>
+</div>
+{% endblock %}
